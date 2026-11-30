@@ -50,6 +50,18 @@ bool loadwords(string& filename, string arr[], int& wordcount) {
 	}
 	return true;
 }
+string answer_selection(bool testmode, string test_Answer) {
+	if (testmode == true) {
+		for (int i = 0; i < test_Answer.length(); i++) {
+	     test_Answer[i] = to_Upper(test_Answer[i]);
+		}
+		return test_Answer;
+	}
+	else {
+		int number = rand() % wordcount;
+		return words[number];
+	}
+}
 int main() {
 
 
