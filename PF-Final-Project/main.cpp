@@ -85,6 +85,33 @@ bool validguess(const string& guess) {
 
 	return true;
 }
+void score(const string& guess, const string& answer, char feedback[5]) {
+	const int wordlen = 5;
+	bool answerUsed[wordlen] = { false, false, false, false, false };
+
+	for (int i = 0; i < wordlen; i++) {
+		feedback[i] = '.';
+	}
+	for (int i = 0; i < wordlen; i++) {
+		if (guess[i] == answer[i]) {
+			feedback[i] = 'G';
+			answerUsed[i] = true;
+		}
+	}
+	for (int i = 0; i < wordlen; i++) {
+		if (feedback[i] == 'G') {
+			continue;
+		}
+		for (int j = 0; j < wordlen; j++) {
+			if (!answerUsed[j] && guess[i] == answer[j]) {
+				feedback[i] = 'Y';
+				answerUsed[j] = true;
+				break;
+			}
+		}
+	}
+}
+
 int main() {
 
 
