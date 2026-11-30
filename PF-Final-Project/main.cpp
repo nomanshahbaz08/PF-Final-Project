@@ -62,6 +62,29 @@ string answer_selection(bool testmode, string test_Answer) {
 		return words[number];
 	}
 }
+
+string guessinput() {
+	string guess;
+	cout << "Enter your guess: ";
+	cin >> guess;
+	for (int i = 0; i < guess.length(); i++) {
+		guess[i] = static_cast<char>(toupper(static_cast<unsigned char>(guess[i])));
+	}
+	return guess;
+}
+bool validguess(const string& guess) {
+	if (guess.length() != 5) {
+		return false;
+	}
+	for (int i = 0; i < guess.length(); i++) {
+		unsigned char ch = static_cast<unsigned char>(guess[i]);
+		if (!isalpha(ch)) {
+			return false;
+		}
+	}
+
+	return true;
+}
 int main() {
 
 
