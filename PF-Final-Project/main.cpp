@@ -3,14 +3,17 @@
 #include<fstream>
 #include<string>
 #include<cctype>
+#include<cstdlib>
+#include<ctime>
 using namespace std;
 const int maxsize = 1500;
 bool loadwords(string& filename, string arr[], int& wordcount) {
 	int linenum = 0;
-	int wordcount = 0;
+	 wordcount = 0;
 	ifstream fin(filename);
 	if (!fin.is_open()) {
 		cout << "File not opened" << endl;
+		return false;
 	}
 	string line;
 	while (getline(fin, line)) {
@@ -18,10 +21,7 @@ bool loadwords(string& filename, string arr[], int& wordcount) {
 		if (!line.empty() && line.back() == '\r') {
 			line.pop_back();
 		}
-		if (line.empty()) {
-			continue;
-		}
-		bool letters = false;
+		bool letters = true;
 		for (int i = 0; i < static_cast<int>(line.length()); i++) {
 			unsigned char ch = static_cast<unsigned char>(line[i]);
 			if (!isalpha(ch)) {
@@ -50,10 +50,21 @@ bool loadwords(string& filename, string arr[], int& wordcount) {
 	}
 	return true;
 }
-string answer_selection(bool testmode, string test_Answer) {
+bool validanswer(const string& answer, string words[], int wordcount) {
+	if (answer.length() != 5) {
+		return false;
+	}
+	for (int i = 0; i < wordcount; i++) {
+		if (words[i] == answer) {
+			return true;
+		}
+	}
+	return false;
+}
+string answer_selection(bool testmode, string test_Answer, string words[], int wordcount) {
 	if (testmode == true) {
 		for (int i = 0; i < test_Answer.length(); i++) {
-	     test_Answer[i] = to_Upper(test_Answer[i]);
+	     test_Answer[i] = toupper(test_Answer[i]);
 		}
 		return test_Answer;
 	}
@@ -72,25 +83,23 @@ string guessinput() {
 	}
 	return guess;
 }
-bool validguess(const string& guess) {
+bool validguess(const string& guess, string words[], int wordcount) {
 	if (guess.length() != 5) {
 		return false;
 	}
-	for (int i = 0; i < guess.length(); i++) {
-		unsigned char ch = static_cast<unsigned char>(guess[i]);
-		if (!isalpha(ch)) {
-			return false;
+	for (int i = 0; i < wordcount; i++) {
+		if (words[i] == guess) {
+			return true;
 		}
 	}
-
-	return true;
+	return false;
 }
 void score(const string& guess, const string& answer, char feedback[5]) {
 	const int wordlen = 5;
 	bool answerUsed[wordlen] = { false, false, false, false, false };
 
 	for (int i = 0; i < wordlen; i++) {
-		feedback[i] = '.';
+		feedback[i] = '-';
 	}
 	for (int i = 0; i < wordlen; i++) {
 		if (guess[i] == answer[i]) {
@@ -111,11 +120,70 @@ void score(const string& guess, const string& answer, char feedback[5]) {
 		}
 	}
 }
-
+void showHistory(string guesses[], string feedback[], int count) {
+	cout << endl;
+	cout << "Previous Guesses:" << endl;
+	for (int i = 0; i < count; i++) {
+		cout << guesses[i] << endl;
+		cout << feedback[i] << endl;
+	}
+}
+void gameLoop(string answer, string words[], int wordcount) {
+	string guesses[6], feedback[6];
+	int count = 0;
+	while (count < 6) {
+		showHistory(guesses, feedback, count);
+		string guess = guessinput();
+		if (!validguess(guess, words, wordcount)) {
+			cout << "Invalid guess! Try again." << endl;
+			continue; 
+		}
+		char result[5];
+		score(guess, answer, result);
+		guesses[count] = guess;
+		feedback[count] = string(result, 5); 
+		cout << "Feedback:" << feedback[count] << endl;
+		count++;
+		if (guess == answer) { 
+			cout << "You Win! Total guesses:" << count << endl;
+			return; 
+		}
+	}
+	cout << "Game Over! Correct answer:" << answer << endl;
+}
 int main() {
-
-
-
-
+	srand(time(0));
+	string filename = "words.txt";
+	string words[maxsize];
+	int wordcount = 0;
+	if (loadwords(filename, words, wordcount) == false) {
+		return 0;
+	}
+	int choice;
+	cout << "WORDLE GAME" << endl;
+	cout << "1. Normal Game" << endl;
+	cout << "2. Test Mode" << endl;
+	cout << "Enter choice: ";
+	cin >> choice;
+	bool testmode = false;
+	string testAnswer = "";
+	if (choice == 2) {
+			testmode = true;
+			cout << "Enter test answer: ";
+			cin >> testAnswer;
+			for (int i = 0; i < testAnswer.length(); i++) {
+				testAnswer[i] = toupper(testAnswer[i]);
+			}
+			if (!validanswer(testAnswer, words, wordcount)) {
+				cout << "Invalid test answer! Must be a valid 5-letter word." << endl;
+				return 0;
+			}
+		}
+	else if (choice != 1) {
+		cout << "Invalid choice!" << endl;
+		return 0;
+	}
+	string answer = answer_selection(testmode, testAnswer, words, wordcount);
+	gameLoop(answer, words, wordcount);
 	return 0;
 }
