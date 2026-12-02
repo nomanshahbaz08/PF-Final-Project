@@ -22,4 +22,7 @@
   <ItemGroup>
     <None Include="word.txtt" />
   </ItemGroup>
+  <ItemGroup>
+    <Text Include="words.txt" />
+  </ItemGroup>
 </Project>

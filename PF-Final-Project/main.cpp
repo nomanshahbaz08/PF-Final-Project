@@ -132,7 +132,9 @@ void gameLoop(string answer, string words[], int wordcount) {
 	string guesses[6], feedback[6];
 	int count = 0;
 	while (count < 6) {
-		showHistory(guesses, feedback, count);
+		if (count > 0) {
+			showHistory(guesses, feedback, count);
+		}
 		string guess = guessinput();
 		if (!validguess(guess, words, wordcount)) {
 			cout << "Invalid guess! Try again." << endl;
@@ -149,14 +151,16 @@ void gameLoop(string answer, string words[], int wordcount) {
 			return; 
 		}
 	}
-	cout << "Game Over! Correct answer:" << answer << endl;
+	cout << "Game Over! Correct answer was:" << answer << endl;
 }
 int main() {
-	srand(time(0));
+	srand(static_cast<unsigned int>(time(nullptr)));
 	string filename = "words.txt";
-	string words[maxsize];
+	string* words = new string[maxsize];
 	int wordcount = 0;
 	if (loadwords(filename, words, wordcount) == false) {
+		cout << "Could not load words from words.txt." << endl;
+		delete[] words;
 		return 0;
 	}
 	int choice;
@@ -176,14 +180,17 @@ int main() {
 			}
 			if (!validanswer(testAnswer, words, wordcount)) {
 				cout << "Invalid test answer! Must be a valid 5-letter word." << endl;
+				delete[] words;
 				return 0;
 			}
 		}
 	else if (choice != 1) {
 		cout << "Invalid choice!" << endl;
+		delete[] words;
 		return 0;
 	}
 	string answer = answer_selection(testmode, testAnswer, words, wordcount);
 	gameLoop(answer, words, wordcount);
+	delete[] words;
 	return 0;
 }
