@@ -47,12 +47,22 @@ Type 5-letter guesses until you win or run out of 6 attempts.
 # Sample Gameplay Flow
 Plaintext
 WORDLE GAME
+
 1. Normal Game
+
 2. Test Mode
+
 Enter choice: 1
+
 Enter your guess: crane
+
 Feedback:--Y--
+
 Previous Guesses:
+
 CRANE
+
 --Y--
+
 Enter your guess: ...
+
