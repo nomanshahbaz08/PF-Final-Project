@@ -7,6 +7,11 @@
 #include<ctime>
 using namespace std;
 const int maxsize = 1500;
+int gamesPlayed = 0;
+int gamesWon = 0;
+int currentStreak = 0;
+int bestStreak = 0;
+int guessDist[6] = { 0, 0, 0, 0, 0, 0 };
 bool loadwords(string& filename, string arr[], int& wordcount) {
 	int linenum = 0;
 	 wordcount = 0;
@@ -178,7 +183,80 @@ void showKeyboard()
 			cout << endl;
 	}
 }
+void resetStats() {
+	gamesPlayed = 0;
+	gamesWon = 0;
+	currentStreak = 0;
+	bestStreak = 0;
+	for (int i = 0; i < 6; i++) {
+		guessDist[i] = 0;
+	}
+}
 
+void loadStats(const string& filename) {
+	resetStats();
+	ifstream fin(filename);
+	if (!fin.is_open()) {
+		return;
+	}
+
+	int play, win, current, best;
+	int dist[6];
+	fin >> play >> win >> current >> best;
+	for (int i = 0; i < 6; i++) {
+		fin >> dist[i];
+	}
+
+	int distsum = 0;
+	for (int i = 0; i < 6; i++) {
+		if (dist[i] < 0) {
+			resetStats();
+			return;
+		}
+		distsum += dist[i];
+	}
+
+	if (play < 0 || win < 0 || current < 0 || best < 0 || win > play || current > best || distsum != win) {
+		resetStats();
+		return;
+	}
+
+	gamesPlayed = play;
+	gamesWon = win;
+	currentStreak = current;
+	bestStreak = best;
+	for (int i = 0; i < 6; i++) {
+		guessDist[i] = dist[i];
+	}
+}
+
+bool saveStats(const string& filename) {
+	ofstream fout(filename);
+	if (!fout.is_open()) {
+		cout << "Could not open " << filename << " for writing." << endl;
+		return false;
+	}
+
+	fout << gamesPlayed << " " << gamesWon << " " << currentStreak << " " << bestStreak << endl;
+	for (int i = 0; i < 6; i++) {
+		fout << guessDist[i] << (i < 5 ? " " : "");
+	}
+	fout << endl;
+	return true;
+}
+
+void printStats() {
+	double winRate = (gamesPlayed > 0) ? double(gamesWon) * 100.0 / gamesPlayed : 0.0;
+	cout << endl << "STATISTICS" << endl;
+	cout << "Games Played: " << gamesPlayed << endl;
+	cout << "Win Percentage: " << fixed << setprecision(1) << winRate << "%" << endl;
+	cout << "Current Streak: " << currentStreak << endl;
+	cout << "Best Streak: " << bestStreak << endl;
+	cout << "Guess Distribution:" << endl;
+	for (int i = 0; i < 6; i++) {
+		cout << "  " << (i + 1) << ": " << guessDist[i] << endl;
+	}
+}
 void gameLoop(string answer, string words[], int wordcount) {
 	string guesses[6], feedback[6];
 	int count = 0;
@@ -199,10 +277,25 @@ void gameLoop(string answer, string words[], int wordcount) {
 		count++;
 		if (guess == answer) { 
 			cout << "You Win! Total guesses:" << count << endl;
+			gamesPlayed++;
+			gamesWon++;
+			currentStreak++;
+			if (currentStreak > bestStreak) {
+				bestStreak = currentStreak;
+			}
+			if (count >= 1 && count <= 6) {
+				guessDist[count - 1]++;
+			}
+			saveStats("stats.txt");
+			printStats();
 			return; 
 		}
 	}
 	cout << "Game Over! Correct answer was:" << answer << endl;
+	gamesPlayed++;
+	currentStreak = 0;
+	saveStats("stats.txt");
+	printStats();
 }
 int main() {
 	srand(static_cast<unsigned int>(time(nullptr)));
@@ -214,6 +307,7 @@ int main() {
 		delete[] words;
 		return 0;
 	}
+	loadStats("stats.txt");
 	int choice;
 	cout << "WORDLE GAME" << endl;
 	cout << "1. Normal Game" << endl;
