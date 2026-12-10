@@ -128,6 +128,57 @@ void showHistory(string guesses[], string feedback[], int count) {
 		cout << feedback[i] << endl;
 	}
 }
+char keyboard[26];
+void resetKeyboard()
+{
+	for (int i = 0; i < 26; i++)
+	{
+		keyboard[i] = ' ';
+	}
+}
+void updateKeyboard(string guess, string result)
+{
+	for (int i = 0; i < 5; i++)
+	{
+		int index = guess[i] - 'A';
+
+		if (result[i] == 'G')
+		{
+			keyboard[index] = 'G';
+		}
+		else if (result[i] == 'Y')
+		{
+			if (keyboard[index] != 'G')
+				keyboard[index] = 'Y';
+		}
+		else
+		{
+			if (keyboard[index] == ' ')
+				keyboard[index] = 'X';
+		}
+	}
+}
+
+void showKeyboard()
+{
+	cout << endl << "Alphabet Keyboard:" << endl;
+	for (int i = 0; i < 26; i++)
+	{
+		cout << char('A' + i) << " - ";
+		if (keyboard[i] == 'G')
+			cout << "Green";
+		else if (keyboard[i] == 'Y')
+			cout << "Yellow";
+		else if (keyboard[i] == 'X')
+			cout << "Gray";
+		else
+			cout << "Unused";
+		cout << "   ";
+		if ((i + 1) % 5 == 0)
+			cout << endl;
+	}
+}
+
 void gameLoop(string answer, string words[], int wordcount) {
 	string guesses[6], feedback[6];
 	int count = 0;
