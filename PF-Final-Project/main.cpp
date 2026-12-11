@@ -99,6 +99,7 @@ bool validguess(const string& guess, string words[], int wordcount) {
 	}
 	return false;
 }
+
 void score(const string& guess, const string& answer, char feedback[5]) {
 	const int wordlen = 5;
 	bool answerUsed[wordlen] = { false, false, false, false, false };
@@ -125,14 +126,7 @@ void score(const string& guess, const string& answer, char feedback[5]) {
 		}
 	}
 }
-void showHistory(string guesses[], string feedback[], int count) {
-	cout << endl;
-	cout << "Previous Guesses:" << endl;
-	for (int i = 0; i < count; i++) {
-		cout << guesses[i] << endl;
-		cout << feedback[i] << endl;
-	}
-}
+
 char keyboard[26];
 void resetKeyboard()
 {
@@ -167,8 +161,8 @@ void updateKeyboard(string guess, string result)
 void showKeyboard()
 {
 	cout << endl << "Alphabet Keyboard:" << endl;
-	for (int i = 0; i < 26; i++)
-	{
+	for (int i = 0; i < 26; i++){
+		cout << endl;
 		cout << char('A' + i) << " - ";
 		if (keyboard[i] == 'G')
 			cout << "Green";
@@ -286,10 +280,16 @@ bool checkHardMode(string guess, string guesses[],
 
 	return true;
 }
-
+void showHistory(string guesses[], string feedback[], int count){
+	cout << endl << "Previous Guesses:" << endl;
+	for (int i = 0; i < count; i++){
+		cout << guesses[i] << " - " << feedback[i] << endl;
+	}
+}
 void gameLoop(string answer, string words[], int wordcount) {
 	string guesses[6], feedback[6];
 	int count = 0;
+	resetKeyboard();
 	while (count < 6) {
 		if (count > 0) {
 			showHistory(guesses, feedback, count);
@@ -297,13 +297,21 @@ void gameLoop(string answer, string words[], int wordcount) {
 		string guess = guessinput();
 		if (!validguess(guess, words, wordcount)) {
 			cout << "Invalid guess! Try again." << endl;
-			continue; 
+			continue;
+		}
+		if (hardMode == true)
+		{
+			if (!checkHardMode(guess, guesses, feedback, count)){
+				continue;
+			}
 		}
 		char result[5];
 		score(guess, answer, result);
 		guesses[count] = guess;
 		feedback[count] = string(result, 5); 
 		cout << "Feedback:" << feedback[count] << endl;
+		updateKeyboard(guess, feedback[count]);
+		showKeyboard();
 		count++;
 		if (guess == answer) { 
 			cout << "You Win! Total guesses:" << count << endl;
@@ -328,44 +336,71 @@ void gameLoop(string answer, string words[], int wordcount) {
 	printStats();
 }
 int main() {
-	srand(static_cast<unsigned int>(time(nullptr)));
-	string filename = "words.txt";
-	string* words = new string[maxsize];
-	int wordcount = 0;
-	if (loadwords(filename, words, wordcount) == false) {
+		srand(time(nullptr));
+		string filename = "words.txt";
+		string* words = new string[maxsize];
+		int wordcount = 0;
+		int choice=0;
+		if (loadwords(filename, words, wordcount) == false){
 		cout << "Could not load words from words.txt." << endl;
 		delete[] words;
 		return 0;
-	}
-	loadStats("stats.txt");
-	int choice;
-	cout << "WORDLE GAME" << endl;
-	cout << "1. Normal Game" << endl;
-	cout << "2. Test Mode" << endl;
-	cout << "Enter choice: ";
-	cin >> choice;
-	bool testmode = false;
-	string testAnswer = "";
-	if (choice == 2) {
-			testmode = true;
-			cout << "Enter test answer: ";
-			cin >> testAnswer;
-			for (int i = 0; i < testAnswer.length(); i++) {
-				testAnswer[i] = toupper(testAnswer[i]);
-			}
-			if (!validanswer(testAnswer, words, wordcount)) {
-				cout << "Invalid test answer! Must be a valid 5-letter word." << endl;
-				delete[] words;
-				return 0;
-			}
 		}
-	else if (choice != 1) {
-		cout << "Invalid choice!" << endl;
+		loadStats("stats.txt");
+		do{
+			cout << endl;
+			cout << "WORDLE GAME" << endl;
+			cout << "1. Normal Game" << endl;
+			cout << "2. Test Mode" << endl;
+			cout << "3. Hard Mode ON/OFF" << endl;
+			cout << "4. Statistics" << endl;
+			cout << "5. Quit" << endl;
+			cout << "Enter choice:";
+			cin >> choice;
+			if (cin.fail()){
+			cin.clear();
+			cin.ignore(1000, '\n');
+			cout << "Invalid input!" << endl;
+			continue;
+			}
+			if (choice == 1){
+			string answer = answer_selection(false, "", words, wordcount);
+			gameLoop(answer, words, wordcount);
+			}
+			else if (choice == 2){
+				string testAnswer;
+				cout << "Enter test answer: ";
+				cin >> testAnswer;
+				for (int i = 0; i < testAnswer.length(); i++){
+				testAnswer[i] = toupper(testAnswer[i]);
+				}
+				if (validanswer(testAnswer, words, wordcount)){
+				string answer = answer_selection(true, testAnswer, words, wordcount);
+				gameLoop(answer, words, wordcount);
+				}
+				else{
+					cout << "Invalid test answer!" << endl;
+				}
+			}
+			else if (choice == 3){
+				hardMode = !hardMode;
+				if (hardMode)
+					cout << "Hard Mode ON" << endl;
+				else
+					cout << "Hard Mode OFF" << endl;
+			}
+			else if (choice == 4){
+				printStats();
+			}
+			else if (choice == 5){
+				saveStats("stats.txt");
+				cout << "Game ended!" << endl;
+			}
+			else{
+				cout << "Invalid choice!" << endl;
+			}
+		} 
+		while (choice != 5);
 		delete[] words;
 		return 0;
 	}
-	string answer = answer_selection(testmode, testAnswer, words, wordcount);
-	gameLoop(answer, words, wordcount);
-	delete[] words;
-	return 0;
-}
