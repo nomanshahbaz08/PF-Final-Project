@@ -257,6 +257,36 @@ void printStats() {
 		cout << "  " << (i + 1) << ": " << guessDist[i] << endl;
 	}
 }
+
+bool hardMode = false;
+bool checkHardMode(string guess, string guesses[],
+	string feedback[], int count){
+	for (int i = 0; i < count; i++){
+		for (int j = 0; j < 5; j++){
+			if (feedback[i][j] == 'G'){
+				if (guess[j] != guesses[i][j]){
+					cout << "Green letter must stay in same position!" << endl;
+					return false;
+				}
+			}
+			if (feedback[i][j] == 'Y'){
+				int found = 0;
+				for (int k = 0; k < 5; k++){
+					if (guess[k] == guesses[i][j] && k != j){
+						found = 1;
+					}
+				}
+				if (found == 0){
+					cout << "Yellow letter must be used in another position!" << endl;
+					return false;
+				}
+			}
+		}
+	}
+
+	return true;
+}
+
 void gameLoop(string answer, string words[], int wordcount) {
 	string guesses[6], feedback[6];
 	int count = 0;
