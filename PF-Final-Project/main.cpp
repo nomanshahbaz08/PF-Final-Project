@@ -79,18 +79,26 @@ string answer_selection(bool testmode, string test_Answer, string words[], int w
 	}
 }
 
-string guessinput() {
-	string guess;
+bool guessinput(string& guess) {
 	cout << "Enter your guess: ";
-	cin >> guess;
-	for (int i = 0; i < guess.length(); i++) {
-		guess[i] = static_cast<char>(toupper(static_cast<unsigned char>(guess[i])));
+	if (!(cin >> guess)) {
+		cin.clear();
+		cin.ignore(1000, '\n');
+		return false;
 	}
-	return guess;
+	for (int i = 0; i < guess.length(); i++) {
+		guess[i] = toupper(guess[i]);
+	}
+	return true;
 }
-bool validguess(const string& guess, string words[], int wordcount) {
+bool validguess(string guess, string words[], int wordcount) {
 	if (guess.length() != 5) {
 		return false;
+	}
+	for (int i = 0; i < guess.length(); i++) {
+		if (!isalpha(guess[i])) {
+			return false;
+		}
 	}
 	for (int i = 0; i < wordcount; i++) {
 		if (words[i] == guess) {
@@ -99,7 +107,6 @@ bool validguess(const string& guess, string words[], int wordcount) {
 	}
 	return false;
 }
-
 void score(const string& guess, const string& answer, char feedback[5]) {
 	const int wordlen = 5;
 	bool answerUsed[wordlen] = { false, false, false, false, false };
@@ -160,22 +167,43 @@ void updateKeyboard(string guess, string result)
 
 void showKeyboard()
 {
-	cout << endl << "Alphabet Keyboard:" << endl;
-	for (int i = 0; i < 26; i++){
-		cout << endl;
-		cout << char('A' + i) << " - ";
-		if (keyboard[i] == 'G')
-			cout << "Green";
-		else if (keyboard[i] == 'Y')
-			cout << "Yellow";
-		else if (keyboard[i] == 'X')
-			cout << "Gray";
+	cout << endl << "Keyboard:" << endl;
+	char row1[] = "QWERTYUIOP";
+	char row2[] = "ASDFGHJKL";
+	char row3[] = "ZXCVBNM";
+	for (int i = 0; i < 10; i++)
+	{
+		int index = row1[i] - 'A';
+		cout << row1[i] << "[";
+		if (keyboard[index] == ' ')
+			cout << "U";
 		else
-			cout << "Unused";
-		cout << "   ";
-		if ((i + 1) % 5 == 0)
-			cout << endl;
+			cout << keyboard[index];
+		cout << "] ";
 	}
+	cout << endl;
+	for (int i = 0; i < 9; i++)
+	{
+		int index = row2[i] - 'A';
+		cout << row2[i] << "[";
+		if (keyboard[index] == ' ')
+			cout << "U";
+		else
+			cout << keyboard[index];
+		cout << "] ";
+	}
+	cout << endl;
+	for (int i = 0; i < 7; i++)
+	{
+		int index = row3[i] - 'A';
+		cout << row3[i] << "[";
+		if (keyboard[index] == ' ')
+			cout << "U";
+		else
+			cout << keyboard[index];
+		cout << "] ";
+	}
+	cout << endl;
 }
 void resetStats() {
 	gamesPlayed = 0;
@@ -317,7 +345,11 @@ void gameLoop(string answer, string words[], int wordcount) {
 		if (count > 0) {
 			showHistory(guesses, feedback, count);
 		}
-		string guess = guessinput();
+		string guess;
+		if (!guessinput(guess)) {
+			cout << "Invalid input!" << endl;
+			continue;
+		}
 		if (guess == "HINT") {
 		    hint(answer, guesses, count);
 			continue;
@@ -397,7 +429,12 @@ int main() {
 			else if (choice == 2){
 				string testAnswer;
 				cout << "Enter test answer: ";
-				cin >> testAnswer;
+				if (!(cin >> testAnswer)) {
+					cin.clear();
+					cin.ignore(1000, '\n');
+					cout << "Invalid input!" << endl;
+					continue;
+				}
 				for (int i = 0; i < testAnswer.length(); i++){
 				testAnswer[i] = toupper(testAnswer[i]);
 				}
@@ -419,8 +456,10 @@ int main() {
 			else if (choice == 4){
 				printStats();
 			}
-			else if (choice == 5){
-				saveStats("stats.txt");
+			else if (choice == 5) {
+				if (saveStats("stats.txt")) {
+					cout << "Stats saved successfully!" << endl;
+				}
 				cout << "Game ended!" << endl;
 			}
 			else{
