@@ -251,7 +251,30 @@ void printStats() {
 		cout << "  " << (i + 1) << ": " << guessDist[i] << endl;
 	}
 }
+void hint(const string& answer, string guesses[], int count) {
+	int index = -1;
 
+	for (int i = 0; i < 5; i++) {
+		bool matched = false;
+		for (int j = 0; j < count; j++) {
+			if (guesses[j][i] == answer[i]) {
+				matched = true;
+				break;
+			}
+		}
+		if (!matched) {
+			index = i;
+			break;
+		}
+	}
+
+	if (index == -1) {
+		index = rand() % 5;
+	}
+
+	cout << endl << "HINT" << endl;
+	cout << "Letter '" << answer[index] << "' belongs in position " << (index + 1) << endl;
+}
 bool hardMode = false;
 bool checkHardMode(string guess, string guesses[],
 	string feedback[], int count){
@@ -295,6 +318,10 @@ void gameLoop(string answer, string words[], int wordcount) {
 			showHistory(guesses, feedback, count);
 		}
 		string guess = guessinput();
+		if (guess == "HINT") {
+		    hint(answer, guesses, count);
+			continue;
+		}
 		if (!validguess(guess, words, wordcount)) {
 			cout << "Invalid guess! Try again." << endl;
 			continue;
