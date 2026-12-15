@@ -135,6 +135,24 @@ void score(const string& guess, const string& answer, char feedback[5]) {
 }
 
 char keyboard[26];
+void setTileColor(char state) {
+	if (state == 'G') {
+		cout << "\033[42;97;1m";       // Green background, bold white text
+	}
+	else if (state == 'Y') {
+		cout << "\033[43;30;1m";       // Yellow background, bold dark text
+	}
+	else if (state == 'X') {
+		cout << "\033[48;5;239;97m";   // Dark grey background, white text
+	}
+	else {
+		cout << "\033[48;5;250;30m";   // Soft dim-white / light-grey unused tile
+	}
+}
+
+void resetColor() {
+	cout << "\033[0m";
+}
 void resetKeyboard()
 {
 	for (int i = 0; i < 26; i++)
@@ -164,46 +182,49 @@ void updateKeyboard(string guess, string result)
 		}
 	}
 }
+void drawBoard(string guesses[], string feedback[], int count) {
+	cout << endl << "=== WORDLE BOARD ===" << endl << endl;
+	for (int row = 0; row < 6; row++) {
+		for (int col = 0; col < 5; col++) {
+			char letter = ' ';
+			char state = 'U';
+			if (row < count && col < static_cast<int>(guesses[row].length())) {
+				letter = guesses[row][col];
+				if (col < static_cast<int>(feedback[row].length())) {
+					state = feedback[row][col];
+				}
+			}
+			setTileColor(state);
+			cout << " " << letter << " ";
+			resetColor();
+			cout << " ";
+		}
+		cout << endl << endl;
+	}
+}
+void showKeyboard() {
+	cout << endl << "=== KEYBOARD ===" << endl;
+	const char* rows[3] = { "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM" };
+	const char* indents[3] = { "", " ", "  " };
 
-void showKeyboard()
-{
-	cout << endl << "Keyboard:" << endl;
-	char row1[] = "QWERTYUIOP";
-	char row2[] = "ASDFGHJKL";
-	char row3[] = "ZXCVBNM";
-	for (int i = 0; i < 10; i++)
-	{
-		int index = row1[i] - 'A';
-		cout << row1[i] << "[";
-		if (keyboard[index] == ' ')
-			cout << "U";
-		else
-			cout << keyboard[index];
-		cout << "] ";
+	for (int r = 0; r < 3; r++) {
+		cout << indents[r];
+		for (int i = 0; rows[r][i] != '\0'; i++) {
+			char ch = rows[r][i];
+			int index = ch - 'A';
+			char state = keyboard[index];
+			setTileColor(state);
+			cout << " " << ch << " ";
+			resetColor();
+			cout << " ";
+		}
+		cout << endl;
 	}
-	cout << endl;
-	for (int i = 0; i < 9; i++)
-	{
-		int index = row2[i] - 'A';
-		cout << row2[i] << "[";
-		if (keyboard[index] == ' ')
-			cout << "U";
-		else
-			cout << keyboard[index];
-		cout << "] ";
-	}
-	cout << endl;
-	for (int i = 0; i < 7; i++)
-	{
-		int index = row3[i] - 'A';
-		cout << row3[i] << "[";
-		if (keyboard[index] == ' ')
-			cout << "U";
-		else
-			cout << keyboard[index];
-		cout << "] ";
-	}
-	cout << endl;
+	cout << endl << "Legend: ";
+	setTileColor('G'); cout << " G "; resetColor(); cout << " Correct spot   ";
+	setTileColor('Y'); cout << " Y "; resetColor(); cout << " Wrong spot   ";
+	setTileColor('X'); cout << " X "; resetColor(); cout << " Not in word   ";
+	setTileColor('U'); cout << "   "; resetColor(); cout << " Unused" << endl;
 }
 void resetStats() {
 	gamesPlayed = 0;
@@ -342,9 +363,8 @@ void gameLoop(string answer, string words[], int wordcount) {
 	int count = 0;
 	resetKeyboard();
 	while (count < 6) {
-		if (count > 0) {
-			showHistory(guesses, feedback, count);
-		}
+		drawBoard(guesses, feedback, count);
+		showKeyboard();
 		string guess;
 		if (!guessinput(guess)) {
 			cout << "Invalid input!" << endl;
@@ -373,6 +393,8 @@ void gameLoop(string answer, string words[], int wordcount) {
 		showKeyboard();
 		count++;
 		if (guess == answer) { 
+			drawBoard(guesses, feedback, count);
+			showKeyboard();
 			cout << "You Win! Total guesses:" << count << endl;
 			gamesPlayed++;
 			gamesWon++;
@@ -388,6 +410,8 @@ void gameLoop(string answer, string words[], int wordcount) {
 			return; 
 		}
 	}
+	drawBoard(guesses, feedback, count);
+	showKeyboard();
 	cout << "Game Over! Correct answer was:" << answer << endl;
 	gamesPlayed++;
 	currentStreak = 0;
