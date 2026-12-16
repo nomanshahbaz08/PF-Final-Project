@@ -418,6 +418,37 @@ void gameLoop(string answer, string words[], int wordcount) {
 	saveStats("stats.txt");
 	printStats();
 }
+void demoMode(string words[], int wordcount)
+{
+	string answer = words[rand() % wordcount];
+	string guesses[6], feedback[6];
+	int count = 0;
+	resetKeyboard();
+
+	cout << endl << "=== DEMO MODE ===" << endl;
+	for (int i = 0; i < 6; i++)
+	{
+		string guess = words[rand() % wordcount];
+		char result[5];
+		score(guess, answer, result);
+
+		guesses[count] = guess;
+		feedback[count] = string(result, 5);
+		updateKeyboard(guess, feedback[count]);
+		count++;
+
+		cout << endl << "Guess " << count << ": " << guess << endl;
+		drawBoard(guesses, feedback, count);
+		showKeyboard();
+
+		if (guess == answer)
+		{
+			cout << "Computer Won!" << endl;
+			return;
+		}
+	}
+	cout << "Computer Lost! Answer: " << answer << endl;
+}
 int main() {
 		srand(time(nullptr));
 		string filename = "words.txt";
@@ -432,12 +463,12 @@ int main() {
 		loadStats("stats.txt");
 		do{
 			cout << endl;
-			cout << "WORDLE GAME" << endl;
 			cout << "1. Normal Game" << endl;
 			cout << "2. Test Mode" << endl;
 			cout << "3. Hard Mode ON/OFF" << endl;
 			cout << "4. Statistics" << endl;
-			cout << "5. Quit" << endl;
+			cout << "5. Demo Mode" << endl;
+			cout << "6. Quit" << endl;
 			cout << "Enter choice:";
 			cin >> choice;
 			if (cin.fail()){
@@ -481,16 +512,19 @@ int main() {
 				printStats();
 			}
 			else if (choice == 5) {
+				demoMode(words, wordcount);
+			}
+			else if (choice == 6) {
 				if (saveStats("stats.txt")) {
 					cout << "Stats saved successfully!" << endl;
 				}
 				cout << "Game ended!" << endl;
 			}
-			else{
+			else {
 				cout << "Invalid choice!" << endl;
 			}
 		} 
-		while (choice != 5);
+		while (choice != 6);
 		delete[] words;
 		return 0;
 	}
