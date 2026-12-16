@@ -66,3 +66,24 @@ CRANE
 
 Enter your guess: ...
 
+## 5. Colour Console GUI (`setTileColor`, `resetColor`, `drawBoard`, `updateKeyboard`, `showKeyboard`)
+* `setTileColor` and `resetColor` apply ANSI background and text escape codes:
+  * **Green (`'G'`):** Letter in the correct spot.
+  * **Yellow (`'Y'`):** Letter in the word but in the wrong spot.
+  * **Dark Grey (`'X'`):** Letter not in the word.
+  * **Soft Grey (`'U'`):** Unused letter or empty board slot.
+* `drawBoard` renders all 6 attempts as horizontal 5-tile rows with vertical spacing between each guess.
+* `updateKeyboard` upgrades each letter's best known state in `keyboard[26]` (`'G'` overrides `'Y'`, and unused letters become `'X'`), and `showKeyboard` displays the 3-row QWERTY layout (`QWERTYUIOP`, `ASDFGHJKL`, `ZXCVBNM`) alongside a colour legend.
+
+## 6. Hard Mode & Hints (`checkHardMode`, `hint`)
+* `checkHardMode` scans all previous guesses and feedback: any `'G'` letter must remain at the exact same index, and any `'Y'` letter must appear at a different index in the new guess.
+* Typing `HINT` calls `hint`, which scans positions `0..4` from left to right for the first index not yet guessed in green (falling back to index `0` if all positions were already matched) and prints that letter and position.
+
+## 7. Persistent Statistics (`resetStats`, `loadStats`, `saveStats`, `printStats`)
+* `loadStats` reads `gamesPlayed`, `gamesWon`, `currentStreak`, `bestStreak`, and `guessDist[6]` from `stats.txt`, resetting to zero if the file is missing, unreadable, or fails consistency checks (`win <= play`, `current <= best`, `distsum == win`).
+* `saveStats` writes updated totals to `stats.txt` after every finished game and on quit, flushing and verifying `fout.good()`.
+
+## 8. Game Loop & Demo Mode (`gameLoop`, `demoMode`)
+* `gameLoop` displays the live 6×5 board and QWERTY keyboard each turn, processes `HINT` and guess validation, updates statistics on win or loss, and reveals the answer if all 6 attempts are used.
+* `demoMode` picks a random secret word and simulates up to 6 valid dictionary guesses on the colour console board without modifying `stats.txt`.
+
